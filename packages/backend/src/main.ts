@@ -17,18 +17,22 @@ export async function bootstrap() {
   app.enableShutdownHooks();
   app.useGlobalFilters(new SpaFallbackFilter());
 
+  const isLocalMode = process.env['MANIFEST_MODE'] === 'local';
+
   app.use(
     helmet({
+      strictTransportSecurity: isLocalMode ? false : undefined,
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
-          scriptSrc: ["'self'"],
+          scriptSrc: isLocalMode ? ["'self'", "'unsafe-inline'"] : ["'self'"],
           styleSrc: ["'self'", "'unsafe-inline'"],
           imgSrc: ["'self'", 'data:'],
           connectSrc: ["'self'", 'https://eu.i.posthog.com'],
           fontSrc: ["'self'"],
           objectSrc: ["'none'"],
           frameAncestors: ["'none'"],
+          upgradeInsecureRequests: isLocalMode ? null : [],
         },
       },
     }),
